@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+import argparse
+import time
+from multiprocessing import Pool
+from benchmarks.client import RequestsWorkloads
+from benchmarks.data_manager import DataManager
+
+def worker(args):
+    """Worker process: run benchmark on given file."""
+    filepath, iters, warmup_count = args
+    bench = RequestsWorkloads(filepath)
+    elapsed = bench.run(iterations=iters, warmup_count=warmup_count)
+    return elapsed
+
+def main():
+    parser = argparse.ArgumentParser(description="Requests JSON Parsing CPU Benchmark")
+    parser.add_argument("--threads", type=int, default=1, help="Number of parallel worker processes")
+    parser.add_argument("--iters", type=int, default=1000, help="iters per worker")
+    parser.add_argument("--warmup", type=int, default=3, help="Warmup iters per worker")
+    parser.add_argument("--size", type=int, default=262144, help="Dataset size, affects filename")
+    parser.add_argument("--force", action="store_true", help="Force regenerate dataset even if it exists")
+    
+    args = parser.parse_args()
+
+    dm = DataManager()
+    filename = f"data/data_{args.size}.json"
+
+    # Generate or load dataset
+    if args.force:
+        print(f"[INFO] Force regenerating dataset: {filename}")
+        dm.generate_dataset(args.size)
+    else:
+        try:
+            dm.load_dataset(args.size)
+            print(f"[INFO] Loaded existing dataset: {filename}")
+        except FileNotFoundError:
+            print(f"[INFO] Dataset not found. Generating: {filename}")
+            dm.generate_dataset(args.size)
+
+    # Full memory warm-up
+    print(f"[INFO] Memory Warmup: loading entire dataset into memory: {filename}")
+    with open(filename, "r") as f:
+        _ = f.read()
+
+    print(f"[INFO] Running {args.threads} copies, {args.iters} iters each, warmup {args.warmup}, file: {filename}")
+
+    worker_args = [(filename, args.iters, args.warmup) for _ in range(args.threads)]
+
+    start = time.perf_counter()
+    with Pool(processes=args.threads) as pool:
+        results = pool.map(worker, worker_args)
+    total_time = time.perf_counter() - start
+
+    print(f"[RESULT] Total elapsed time: {total_time:.4f} s")
+    
+if __name__ == "__main__":
+    main()

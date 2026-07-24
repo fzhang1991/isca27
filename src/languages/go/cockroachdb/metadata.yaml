@@ -1,0 +1,104 @@
+# metadata.yaml for CockroachDB benchmark
+name: cockroachdb_benchmark
+type: macrobenchmark
+language: Go
+domain:
+  - database
+  - transactions
+  - performance
+  - distributed_systems
+
+setup: 
+  command: ./setup.sh
+
+workloads:
+  - name: kv
+    summary: CockroachDB key-value transactional performance benchmark
+    action: execute concurrent key-value read and write transactions
+    description: >
+      Launch a local single-node CockroachDB cluster and initialize a key-value dataset.
+      Execute a high-concurrency workload of transactional read and write operations with configurable read/write ratios.
+      Measure the throughput and latency of database operations to evaluate the CPU's ability to handle distributed database transaction processing.
+    command: go run src/kv.go
+    parameters:
+      cockroachdb-bin:
+        full_name: CockroachDB binary path
+        description: Path to CockroachDB binary
+        default: ./bin/cockroach
+      host:
+        full_name: host
+        description: Hostname of the CockroachDB server
+        default: localhost
+      tmp:
+        full_name: temporary directory
+        description: Temporary directory for cluster data
+        default: ""
+      max-ops:
+        full_name: maximum operations
+        description: Maximum number of operations to run PER CORE
+        default: 1200000
+      kv:
+        full_name: read percentage
+        description: KV read percentage
+        default: 50
+      threads:
+        full_name: threads
+        description: Number of threads
+        default: 1
+
+  - name: tpcc
+    summary: TPC-C On-Line Transaction Processing benchmark
+    action: simulate complex supply chain database transactions
+    description: >
+      Deploy a local CockroachDB instance and populate it with a TPC-C compliant dataset scaled by warehouse count.
+      Simulate a complex OLTP workload involving order processing, payment recording, and delivery tracking.
+      Evaluate the system's transactional throughput and consistency handling under heavy concurrency to assess database performance.
+    command: go run src/tpcc.go
+    parameters:
+      cockroachdb-bin:
+        full_name: CockroachDB binary path
+        description: Path to CockroachDB binary
+      host:
+        full_name: host
+        description: Hostname of the CockroachDB server
+        default: localhost
+      tmp:
+        full_name: temporary directory
+        description: Temporary directory for cluster data
+        default: ""
+      max-ops:
+        full_name: maximum operations
+        description: Maximum number of operations to run per thread
+        default: 30000
+      warehouses:
+        full_name: number of warehouses
+        description: Number of warehouses for TPCC data per thread
+        default: 1
+      concurrency:
+        full_name: concurrency
+        description: Number of concurrent workers
+        default: 200
+      threads:
+        full_name: threads
+        description: Number of threads
+        default: 1
+
+characteristics:
+  IO_effects: high
+  single_machine: true
+  network_effects: low
+  cpu_bound: true
+  memory_intensive: high
+
+tags:
+  - cpu
+  - database
+  - transactions
+  - cockroachdb
+  - sql
+  - kv
+  - go
+
+dependencies:
+  go: "1.24.5"
+  

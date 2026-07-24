@@ -1,0 +1,55 @@
+# metadata.yaml for Python raytracer benchmark
+name: raytrace
+type: macrobenchmark
+language: Python
+domain:
+  - computer_vision
+  - graphics
+  - rendering
+  - simulation
+  - compute
+
+workloads:
+  - name: raytrace
+    summary: Pure-Python 3D ray tracing rendering benchmark
+    action: render 3D scenes using ray tracing algorithms
+    description: >
+      Initialize a 3D scene containing geometric objects, light sources, and material properties.
+      Execute the ray tracing algorithm to calculate pixel colors by simulating light paths, ray-object intersections, and shading effects.
+      Perform intensive floating-point arithmetic to render high-resolution images and evaluate the CPU's computational performance.
+    command: python3 run_benchmark.py
+    parameters:
+      width:
+        full_name: image width
+        description: Image width in pixels
+        default: 4096
+      height:
+        full_name: image height
+        description: Image height in pixels
+        default: 4096
+      iters:
+        full_name: iterations
+        description: Number of outer benchmark repetitions
+        default: 1
+      threads:
+        full_name: threads
+        description: Number of parallel worker processes
+        default: 1
+
+characteristics:
+  IO_effects: low
+  single_machine: true
+  network_effects: none
+  cpu_bound: true
+  memory_intensive: low
+
+tags:
+  - cpu
+  - raytracer
+  - rendering
+  - 3d
+  - simulation
+  - floating_point
+
+dependencies:
+  python: ">=3.8"

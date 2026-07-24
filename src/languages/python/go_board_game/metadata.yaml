@@ -1,0 +1,56 @@
+# metadata.yaml for Go board game benchmark
+name: go_board_game
+type: macrobenchmark
+language: Python
+domain:
+  - game
+  - Artificial_Intelligence
+  - Monte_Carlo
+
+workloads:
+  - name: go-board-game
+    summary: "Monte Carlo Tree Search AI benchmark for Go"
+    action: "execute MCTS simulations to determine optimal moves"
+    description: >
+      Initialize the Go board environment and configure the Monte Carlo Tree Search (MCTS) algorithm.
+      Execute multiple simulation games per move using the Upper Confidence Bound for Trees (UCT) strategy to explore potential game states.
+      Perform random playouts and backpropagate results to update tree node statistics, evaluating the CPU's integer processing and branching performance.
+    command: python3 run_benchmark.py 
+    parameters:
+      size:
+        full_name: board size
+        description: Board size 
+        default: 200
+      games:
+        full_name: games per move
+        description: Number of simulation games per move
+        default: 20
+      iters:
+        full_name: iterations
+        description: Number of timed benchmark iterations
+        default: 20
+      threads:
+        full_name: threads
+        description: Number of parallel processes
+        default: 1
+      warmup:
+        full_name: warmup
+        description: Run one warmup iteration before timing
+        type: boolean
+        default: true
+
+characteristics:
+  IO_effects: low
+  single_machine: true
+  network_effects: none
+  cpu_bound: true
+  memory_intensive: low
+
+tags:
+  - cpu
+  - game
+  - Artificial_Intelligence
+  - MCTS
+
+dependencies:
+  python: ">=3.8"

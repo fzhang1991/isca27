@@ -1,0 +1,66 @@
+# metadata.yaml for biogo-igor benchmark
+name: biogo-benchmark
+type: macrobenchmark
+language: Go
+domain:
+  - bioinformatics
+  - performance
+  - clustering
+  - sequence
+
+setup:
+  command: ./setup.sh
+
+workloads:
+  - name: biogo-igor
+    summary: genomic sequence alignment clustering and grouping
+    action: perform piling, clustering, and grouping of sequence hits
+    description: >
+      Generate synthetic genomic sequence alignment hits in GFF format.
+      Execute the igor pipeline to process these hits by performing piling, clustering, and grouping operations.
+      Serialize the resulting groups to JSON format to evaluate the CPU performance of bioinformatics data processing algorithms.
+    command: go run src/igor.go
+    parameters:
+      seq:
+        full_name: number of sequences
+        description: Number of sequences to generate for the benchmark
+        default: 100000
+      maxpos:
+        full_name: maximum position
+        description: Maximum sequence position in the generated sequences
+        default: 100000
+      hitlen:
+        full_name: hit length
+        description: Hit length for generated sequences
+        default: 1000
+      iterations:
+        full_name: iterations
+        description: Number of benchmark iterations
+        default: 120
+      threads:
+        full_name: threads
+        description: Number of parallel copies to run
+        default: 1
+      warmup:
+        full_name: warmup
+        description: Whether to run one warmup iteration before benchmark
+        type: boolean
+        default: true
+    
+characteristics:
+  IO_effects: low
+  single_machine: true
+  network_effects: none
+  cpu_bound: true
+  memory_intensive: moderate
+
+tags:
+  - cpu
+  - bioinformatics
+  - genomics
+  - clustering
+  - parallel
+  - go
+
+dependencies:
+  go: "1.24.5"

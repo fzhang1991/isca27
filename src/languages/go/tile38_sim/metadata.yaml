@@ -1,0 +1,54 @@
+# metadata.yaml for tile38-sim benchmark
+name: tile38_sim
+type: macrobenchmark
+language: Go
+domain:
+  - geospatial
+  - query_processing
+  - cpu_bound
+
+setup:
+  command: ./setup.sh
+
+workloads:
+  - name: kdtree
+    summary: geospatial query simulation using KD-Tree indexing
+    action: execute spatial search and range queries
+    description: >
+      Generate a synthetic dataset of geospatial coordinates (latitude/longitude) and construct an in-memory KD-Tree index.
+      Execute a mix of spatial operations including K-Nearest Neighbors (KNN) search, within-circle range queries, and intersection checks.
+      Measure the query latency and throughput to evaluate CPU performance on geometric calculations and tree traversal algorithms. 
+    command: go run src/main.go
+    parameters:
+      threads:
+        full_name: threads
+        description: Number of worker threads
+      points:
+        full_name: number of points
+        description: Number of points in the randomly generated dataset
+        default: 100000
+      iters:
+        full_name: iterations
+        description: Number of query iterations to run across all workers
+        default: 22
+      seed:
+        full_name: random seed
+        description: Random seed for dataset generation
+        default: 42
+
+characteristics:
+  IO_effects: none       
+  single_machine: true
+  network_effects: none
+  cpu_bound: true
+  memory_intensive: low   
+
+tags:
+  - geospatial
+  - kd-tree
+  - tile38
+  - simulation
+  - go
+
+dependencies:
+  go: "1.24.5"
