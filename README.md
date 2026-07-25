@@ -30,21 +30,21 @@ Traditional Benchmarks vs BenchCPU:
 
 The BenchCPU configuration space consists of four orthogonal dimensions, yielding billions of theoretical configurations. Each month, fixed-seed stratified random sampling draws representative configuration samples. Each round independently samples from each dimension.
 
-| Dimension | Symbol | Meaning | Sampling Method | Scope |
-|---|---|---|---|---|
-| Workload | W | The benchmark program itself | All 54 workloads executed per round; no sampling | All |
-| Data Scale | D | Input data size parameter | 100 evenly-spaced discrete points in [base, base×2); 1 randomly selected per round | All 54 |
-| Threads | T | Number of parallel execution threads | Independent random integer from [1, 128] + {200, 256, 300} per workload per round | All 54 |
-| Compiler | C₁ | Compiler choice | Random choice of clang or gcc per round | C/C++ only |
-| Optimization | C₂ | Compiler optimization level | Random choice of -O1, -O2, -O3 per round | C/C++ only |
+| Dimension | Symbol | Meaning | Sampling Method |
+|---|---|---|
+| Workload | W | The benchmark program itself | 40 Basic + 10 Emerging randomly sampled per round |
+| Data Scale | D | Input data size parameter | 100 evenly-spaced discrete points in [base, base×2); 1 randomly selected per workload per round |
+| Threads | T | Number of parallel execution threads | Independent random integer from [1, 128] + {200, 256, 300} per workload per round |
+| Compiler | C₁ | Compiler choice | Random choice of clang or gcc per round (C/C++ only) |
+| Optimization | C₂ | Compiler optimization level | Random choice of -O1, -O2, -O3 per round (C/C++ only) |
 
-One round = all 54 workloads each executed once with their independently sampled (d, t, c₁, c₂) parameters. All four dimension parameters are independently randomly sampled per workload, and each round is fully independent. Because a fixed random seed is used, all sampling results are deterministic and reproducible.
+One round = 50 workloads (40 Basic + 10 Emerging) each executed once with independently sampled (d, t, c₁, c₂) parameters. All four dimension parameters are independently randomly sampled per workload, and each round is fully independent. Because a fixed random seed is used, all sampling results are deterministic and reproducible.
 
 > Openness: All parameters in the configuration space come from pre-defined, explicitly enumerated sets. This design ensures comprehensive evaluation: a CPU must perform well across all possible configurations, not merely in a handful of safe ones.
 
 ##### Workload Dimension (W)
 
-BenchCPU includes 54 workloads, listed in Appendix A. Workloads are organized into Basic Workloads (42, fixed across major releases) and Emerging Workloads (12, updated annually). Testers must declare which tier(s) are evaluated. Selecting a subset of workloads is not permitted unless a workload cannot run due to a justifiable platform compatibility issue.
+BenchCPU includes 54 workloads, listed in Part 3. Workloads are organized into Basic Workloads (42, fixed across major releases) and Emerging Workloads (12, updated annually). Each round randomly selects 40 Basic + 10 Emerging workloads, ensuring each tier is proportionally represented while maintaining workload diversity across rounds.
 
 ##### Data Dimension (D)
 
@@ -52,7 +52,7 @@ Each workload has a base data scale. For each round, 100 evenly-spaced discrete 
 
 ##### Thread / Concurrency Dimension (T)
 
-Each workload independently samples a random integer from [1, 128] plus three additional values {200, 256, 300} as its thread count per round. All 54 workloads sample independently of each other, and rounds are also independent. This design ensures thorough coverage across the full concurrency spectrum.
+Each workload independently samples a random integer from [1, 128] plus three additional values {200, 256, 300} as its thread count per round. This design ensures thorough coverage across the full concurrency spectrum.
 
 ##### Compiler Dimension (C)
 
@@ -91,22 +91,22 @@ To maintain cross-version stability, BenchCPU applies a momentum-based filtering
 #### 2.1 Evaluation Execution Workflow
 
 1. Configuration Sample Generation: The BenchCPU Committee pre-generates multiple rounds of configuration sample sets using a fixed random seed each release cycle and publishes them openly.
-2. User Evaluation: Users download one round's configuration sample set and run the BenchCPU toolchain on their CPU platform. The toolchain automatically builds and executes all 54 workloads under each configuration, collecting execution times and system information.
+2. User Evaluation: Users download one round's configuration sample set and run the BenchCPU toolchain on their CPU platform. The toolchain automatically builds and executes the sampled 50 workloads under each configuration, collecting execution times and system information.
 3. Result Submission: After evaluation, the toolchain automatically packages the collected timing data and system information and submits them to the BenchCPU server.
-4. Cumulative Statistics: The server accumulates multiple submissions from the same CPU platform. Let X<sub>i</sub> be the 54-workload average execution time of round i. Compute over n rounds: mean μ = (1/n)·ΣX<sub>i</sub>, 99% CI = [μ−t<sub>0.005,n-1</sub>·σ/√n, μ+t<sub>0.005,n-1</sub>·σ/√n]. Ranking is based on the mean, and the confidence interval is reported.
+4. Cumulative Statistics: The server accumulates multiple submissions from the same CPU platform. Let X<sub>i</sub> be the 50-workload average execution time of round i. Compute over n rounds: mean μ = (1/n)·ΣX<sub>i</sub>, 99% CI = [μ−t<sub>0.005,n-1</sub>·σ/√n, μ+t<sub>0.005,n-1</sub>·σ/√n]. Ranking is based on the mean, and the confidence interval is reported.
 5. Ranking Update: Rankings and statistics automatically update with each new submission.
 
 Relative Error vs Accumulated Rounds: Relative Error = (99% CI half-width) / mean. Relative Error ≤ 10% means the 99% CI half-width is within ±10% of the sample mean.
 
 > Ranking Qualification: To be ranked, two conditions must be met simultaneously: (1) cumulative rounds n ≥ 4; (2) relative error (RE) ≤ 10%. The result receives a "Statistically Sufficient" mark.
 
-Current Leaderboard (16 Rounds, n=16, ranked by mean):
+Current Leaderboard (ranked by mean):
 
-| Rank | CPU | 16-Round Mean | Std Dev | 99% CI | Relative Error |
-|------|-----|---------------|---------|--------|----------------|
-| 1 | AMD EPYC 7543 | 510.77s | 43.55 | [478.69, 542.85] | 6.28% |
-| 2 | Intel Xeon Gold 5120T | 1369.98s | 119.80 | [1281.72, 1458.24] | 6.44% |
-| 3 | Kunpeng 920 | 1903.56s | 160.02 | [1785.67, 2021.46] | 6.19% |
+| Rank | CPU | Mean | 99% CI |
+|------|-----|------|--------|
+| 1 | AMD EPYC 7543 | 505.12s | [468.87, 541.37] |
+| 2 | Intel Xeon Gold 5120T | 1384.45s | [1287.20, 1481.70] |
+| 3 | Kunpeng 920 | 1853.37s | [1705.72, 2001.02] |
 
 All three platforms meet the ranking qualification (n ≥ 4, RE ≤ 10%).
 
