@@ -31,12 +31,12 @@ Traditional Benchmarks vs BenchCPU:
 The BenchCPU configuration space consists of four orthogonal dimensions, yielding billions of theoretical configurations. Each month, fixed-seed stratified random sampling draws representative configuration samples. Each round independently samples from each dimension.
 
 | Dimension | Symbol | Meaning | Sampling Method |
-|---|---|---|
-| Workload | W | The benchmark program itself | 40 Basic + 10 Emerging randomly sampled per round |
-| Data Scale | D | Input data size parameter | 100 evenly-spaced discrete points in [base, base×2); 1 randomly selected per workload per round |
-| Threads | T | Number of parallel execution threads | Independent random integer from [1, 128] + {200, 256, 300} per workload per round |
-| Compiler | C₁ | Compiler choice | Random choice of clang or gcc per round (C/C++ only) |
-| Optimization | C₂ | Compiler optimization level | Random choice of -O1, -O2, -O3 per round (C/C++ only) |
+|---|---|---|---|
+| Workload | W | The benchmark program itself | 40 Basic + 10 Emerging randomly sampled |
+| Data Scale | D | Input data size parameter | 100 discrete points in [base, base×2); 1 per workload |
+| Threads | T | Parallel execution threads | Random integer from [1,128] + {200,256,300} per workload |
+| Compiler | C₁ | Compiler choice | clang or gcc (C/C++ only) |
+| Optimization | C₂ | Compiler optimization level | -O1, -O2, or -O3 (C/C++ only) |
 
 One round = 50 workloads (40 Basic + 10 Emerging) each executed once with independently sampled (d, t, c₁, c₂) parameters. All four dimension parameters are independently randomly sampled per workload, and each round is fully independent. Because a fixed random seed is used, all sampling results are deterministic and reproducible.
 
