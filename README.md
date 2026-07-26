@@ -104,9 +104,9 @@ Current Leaderboard (ranked by mean):
 
 | Rank | CPU | Mean | 99% CI |
 |------|-----|------|--------|
-| 1 | AMD EPYC 7543 | 505.12s | [468.87, 541.37] |
-| 2 | Intel Xeon Gold 5120T | 1384.45s | [1287.20, 1481.70] |
-| 3 | Kunpeng 920 | 1853.37s | [1705.72, 2001.02] |
+| 1 | AMD EPYC 7543 | 504.23s | [470.71, 537.74] |
+| 2 | Intel Xeon Gold 5120T | 1368.08s | [1285.22, 1450.94] |
+| 3 | Kunpeng 920 | 1833.02s | [1686.36, 1979.67] |
 
 All three platforms meet the ranking qualification (n ≥ 4, RE ≤ 10%).
 
