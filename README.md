@@ -26,7 +26,7 @@ Traditional Benchmarks vs BenchCPU:
 | Reproducibility | Exact numerical reproduction | Statistical distribution reproduction (exact with fixed seed) |
 | Anti-overfitting | Relies on rule-based constraints | Naturally suppressed by configuration space breadth |
 
-#### 1.2 Configuration Space: W × D × T × C
+#### 1.2 Configuration Space: W × D × T × F
 
 The BenchCPU configuration space consists of four orthogonal dimensions, yielding billions of theoretical configurations. Each month, fixed-seed stratified random sampling draws representative configuration samples. Each round independently samples from each dimension.
 
@@ -35,9 +35,9 @@ The BenchCPU configuration space consists of four orthogonal dimensions, yieldin
 | Workload | W | The benchmark program itself | 40 Basic + 10 Emerging randomly sampled |
 | Data Scale | D | Input data size parameter | 100 discrete points in [base, base×2); 1 per workload |
 | Threads | T | Parallel execution threads | Random integer from [1,128] + {200,256,300} per workload |
-| Compiler | C | Compiler optimization level | -O1, -O2, or -O3 (C/C++ only) |
+| Compiler Flag | F | Compiler optimization level | -O1, -O2, or -O3 (C/C++ only) |
 
-One round = 50 workloads (40 Basic + 10 Emerging) each executed once with independently sampled (d, t, c) parameters. All four dimension parameters are independently randomly sampled per workload, and each round is fully independent. Because a fixed random seed is used, all sampling results are deterministic and reproducible.
+One round = 50 workloads (40 Basic + 10 Emerging) each executed once with independently sampled (d, t, f) parameters. All four dimension parameters are independently randomly sampled per workload, and each round is fully independent. Because a fixed random seed is used, all sampling results are deterministic and reproducible.
 
 > Openness: All parameters in the configuration space come from pre-defined, explicitly enumerated sets. This design ensures comprehensive evaluation: a CPU must perform well across all possible configurations, not merely in a handful of safe ones.
 
@@ -53,9 +53,9 @@ Each workload has a base data scale. For each round, 100 evenly-spaced discrete 
 
 Each workload independently samples a random integer from [1, 128] plus three additional values {200, 256, 300} as its thread count per round. This design ensures thorough coverage across the full concurrency spectrum.
 
-##### Compiler Dimension (C)
+##### Compiler Flag Dimension (F)
 
-Applies only to C/C++ workloads. Python, Java, and Go workloads are not affected. Each round, an optimization level (-O1, -O2, or -O3) is randomly selected. All C/C++ workloads share the same optimization level within a round.
+Applies only to C/C++ workloads. Python, Java, and Go workloads are not affected. Each round, an optimization flag (-O1, -O2, or -O3) is randomly selected. All C/C++ workloads share the same flag within a round.
 
 #### 1.3 Statistical Inference & Distribution Awareness
 
