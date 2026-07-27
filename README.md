@@ -35,10 +35,9 @@ The BenchCPU configuration space consists of four orthogonal dimensions, yieldin
 | Workload | W | The benchmark program itself | 40 Basic + 10 Emerging randomly sampled |
 | Data Scale | D | Input data size parameter | 100 discrete points in [base, base×2); 1 per workload |
 | Threads | T | Parallel execution threads | Random integer from [1,128] + {200,256,300} per workload |
-| Compiler | C₁ | Compiler choice | clang or gcc (C/C++ only) |
-| Optimization | C₂ | Compiler optimization level | -O1, -O2, or -O3 (C/C++ only) |
+| Compiler | C | Compiler + optimization level | clang or gcc, with -O1, -O2, or -O3 (C/C++ only) |
 
-One round = 50 workloads (40 Basic + 10 Emerging) each executed once with independently sampled (d, t, c₁, c₂) parameters. All four dimension parameters are independently randomly sampled per workload, and each round is fully independent. Because a fixed random seed is used, all sampling results are deterministic and reproducible.
+One round = 50 workloads (40 Basic + 10 Emerging) each executed once with independently sampled (d, t, c) parameters. All four dimension parameters are independently randomly sampled per workload, and each round is fully independent. Because a fixed random seed is used, all sampling results are deterministic and reproducible.
 
 > Openness: All parameters in the configuration space come from pre-defined, explicitly enumerated sets. This design ensures comprehensive evaluation: a CPU must perform well across all possible configurations, not merely in a handful of safe ones.
 
@@ -56,7 +55,7 @@ Each workload independently samples a random integer from [1, 128] plus three ad
 
 ##### Compiler Dimension (C)
 
-Applies only to C/C++ workloads. Python, Java, and Go workloads are not affected. Two sub-dimensions are independently sampled each round: Compiler Selection (clang or gcc) and Optimization Level (-O1, -O2, -O3). All C/C++ workloads share the same compiler selection and optimization level within a round.
+Applies only to C/C++ workloads. Python, Java, and Go workloads are not affected. Each round, clang or gcc is randomly selected along with an optimization level (-O1, -O2, or -O3). All C/C++ workloads share the same compiler and optimization level within a round.
 
 #### 1.3 Statistical Inference & Distribution Awareness
 
