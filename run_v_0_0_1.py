@@ -82,7 +82,7 @@ workloads_sets = {
         "guava_benchmark.guava_immutable",
         "smile_benchmark.smile_kmeans",
     ],
-    "basic": [
+    "fundamental": [
         "numpy_benchmark.matmul", 
         "numpy_benchmark.svd",
         "numpy_benchmark.fft", 

@@ -32,18 +32,18 @@ The BenchCPU configuration space consists of four orthogonal dimensions, yieldin
 
 | Dimension | Symbol | Meaning | Sampling Method |
 |---|---|---|---|
-| Workload | W | The benchmark program itself | 40 Basic + 10 Emerging randomly sampled |
+| Workload | W | The benchmark program itself | 40 Fundamental + 10 Emerging randomly sampled |
 | Data Scale | D | Input data size parameter | 100 discrete points in [base, base×2); 1 per workload |
 | Threads | T | Parallel execution threads | Random integer from [1,128] + {200,256,300} per workload |
 | Compiler Flag | F | Compiler optimization level | -O1, -O2, or -O3 (C/C++ only) |
 
-One round = 50 workloads (40 Basic + 10 Emerging) each executed once with independently sampled (d, t, f) parameters. All four dimension parameters are independently randomly sampled per workload, and each round is fully independent. Because a fixed random seed is used, all sampling results are deterministic and reproducible.
+One round = 50 workloads (40 Fundamental + 10 Emerging) each executed once with independently sampled (d, t, f) parameters. All four dimension parameters are independently randomly sampled per workload, and each round is fully independent. Because a fixed random seed is used, all sampling results are deterministic and reproducible.
 
 > Openness: All parameters in the configuration space come from pre-defined, explicitly enumerated sets. This design ensures comprehensive evaluation: a CPU must perform well across all possible configurations, not merely in a handful of safe ones.
 
 ##### Workload Dimension (W)
 
-BenchCPU includes 54 workloads, listed in Part 3. Workloads are organized into Basic Workloads (42, fixed across major releases) and Emerging Workloads (12, updated annually). Each round randomly selects 40 Basic + 10 Emerging workloads, ensuring each tier is proportionally represented while maintaining workload diversity across rounds.
+BenchCPU includes 54 workloads, listed in Part 3. Workloads are organized into Fundamental Workloads (42, fixed across major releases) and Emerging Workloads (12, updated annually). Each round randomly selects 40 Fundamental + 10 Emerging workloads, ensuring each tier is proportionally represented while maintaining workload diversity across rounds.
 
 ##### Data Dimension (D)
 
@@ -69,17 +69,17 @@ A compliant BenchCPU run produces the following statistics:
 - Coefficient of Variation (CV = σ/μ) — Relative dispersion metric.
 - Min / Max — Observed performance extremes.
 
-#### 1.4 Basic Space and Emerging Space
+#### 1.4 Fundamental Space and Emerging Space
 
-> Basic Space: Composed of a stable set of anchored workloads and their configuration dimensions, held fixed for a decade to ensure long-term continuity in cross-generational CPU performance comparisons. The Basic Space is reconstructed every ten years.
+> Fundamental Space: Composed of a stable set of anchored workloads and their configuration dimensions, held fixed for a decade to ensure long-term continuity in cross-generational CPU performance comparisons. The Fundamental Space is reconstructed every ten years.
 
 > Emerging Space: Composed of a dynamically evolving set of workloads and their configuration dimensions, reconstructed annually to track cutting-edge application demands (e.g., AI inference, graph analytics, serverless computing). Configurations are constrained to applications newly released in the preceding year.
 
-Results must clearly identify which spaces were evaluated. Basic-only is the minimum for publication; Basic+Emerging is recommended for comprehensive evaluation.
+Results must clearly identify which spaces were evaluated. Fundamental-only is the minimum for publication; Fundamental+Emerging is recommended for comprehensive evaluation.
 
 #### 1.5 Momentum-Based Filtering & Cross-Version Stability
 
-To maintain cross-version stability, BenchCPU applies a momentum-based filtering mechanism with a hyperparameter α = 0.8. Each month, a fixed number of evaluation configurations are randomly sampled from both configuration spaces and screened through the momentum filter. The final version's result is a linear combination: BenchCPU(α) = α · basic + (1−α) · emerging, ensuring smooth transition of the sample mean distribution while suppressing the distributional drift caused by workload rotation. This results in the release of 12 BenchCPU versions annually.
+To maintain cross-version stability, BenchCPU applies a momentum-based filtering mechanism with a hyperparameter α = 0.8. Each month, a fixed number of evaluation configurations are randomly sampled from both configuration spaces and screened through the momentum filter. The final version's result is a linear combination: BenchCPU(α) = α · fundamental + (1−α) · emerging, ensuring smooth transition of the sample mean distribution while suppressing the distributional drift caused by workload rotation. This results in the release of 12 BenchCPU versions annually.
 
 > BenchCPU uses a fixed random seed to draw a deterministic set of configuration samples. Given the same configuration space definition, the same random seed, and the same system configuration, results are exactly reproducible. Results use a cumulative submission model. When relative error ≤ 10% the result earns a "Statistically Sufficient" badge.
 
@@ -125,7 +125,7 @@ All three platforms meet the ranking qualification (n ≥ 4, RE ≤ 10%).
 | Software Environment | OS name and version, kernel version, compiler name/version/category, key runtime library versions |
 | Firmware | BIOS/UEFI version and release date, microcode version |
 | Power Management | Frequency governor, C-states/P-states configuration |
-| Statistics | Mean μ, std dev σ, 99% CI, RSE, min/max, effective sample count n, Basic Space mean, Emerging Space mean |
+| Statistics | Mean μ, std dev σ, 99% CI, RSE, min/max, effective sample count n, Fundamental Space mean, Emerging Space mean |
 
 ---
 
@@ -135,59 +135,59 @@ All three platforms meet the ranking qualification (n ≥ 4, RE ≤ 10%).
 | # | Name | Language | Tier | Parallel | Source | Description |
 |---|---|---|---|---|---|---|
 | 1 | numpy/matmul | Python | Emerging | multiprocessing.Pool | [GitHub](https://github.com/numpy/numpy) | Dense matrix multiplication via NumPy/BLAS |
-| 2 | numpy/svd | Python | Basic | multiprocessing.Pool | [GitHub](https://github.com/numpy/numpy) | Full SVD via LAPACK dgesdd |
-| 3 | numpy/fft | Python | Basic | multiprocessing.Pool | [GitHub](https://github.com/numpy/numpy) | 1D FFT via FFTW/NumPy |
-| 4 | tuf/metadata | Python | Basic | multiprocessing.Pool | [GitHub](https://github.com/theupdateframework/python-tuf) | SHA-256 hashing on metadata blocks |
-| 5 | requests/json | Python | Basic | multiprocessing.Pool | [GitHub](https://github.com/psf/requests) | JSON deserialization via json.loads |
-| 6 | raytrace | Python | Basic | multiprocessing.Pool | [LangBench](https://github.com/python/pyperformance) | Ray tracing with reflection/refraction |
-| 7 | chaos_fractal | Python | Basic | multiprocessing.Pool | [LangBench](https://github.com/python/pyperformance) | Sierpinski fractal via chaos game |
-| 8 | deltablue | Python | Basic | multiprocessing.Pool | [LangBench](https://github.com/python/pyperformance) | DeltaBlue incremental constraint solver |
-| 9 | pyflate | Python | Basic | multiprocessing.Pool | [LangBench](https://github.com/python/pyperformance) | bzip2 decompression (BWT + Huffman) |
-| 10 | go_board_game | Python | Basic | multiprocessing.Pool | [LangBench](https://github.com/python/pyperformance) | Go AI via Monte Carlo Tree Search |
-| 11 | resnet50/inference | Python | Basic | PyTorch/OpenMP | [GitHub](https://github.com/pytorch/vision) | ResNet-50 inference (ImageNet-1K) |
+| 2 | numpy/svd | Python | Fundamental | multiprocessing.Pool | [GitHub](https://github.com/numpy/numpy) | Full SVD via LAPACK dgesdd |
+| 3 | numpy/fft | Python | Fundamental | multiprocessing.Pool | [GitHub](https://github.com/numpy/numpy) | 1D FFT via FFTW/NumPy |
+| 4 | tuf/metadata | Python | Fundamental | multiprocessing.Pool | [GitHub](https://github.com/theupdateframework/python-tuf) | SHA-256 hashing on metadata blocks |
+| 5 | requests/json | Python | Fundamental | multiprocessing.Pool | [GitHub](https://github.com/psf/requests) | JSON deserialization via json.loads |
+| 6 | raytrace | Python | Fundamental | multiprocessing.Pool | [LangBench](https://github.com/python/pyperformance) | Ray tracing with reflection/refraction |
+| 7 | chaos_fractal | Python | Fundamental | multiprocessing.Pool | [LangBench](https://github.com/python/pyperformance) | Sierpinski fractal via chaos game |
+| 8 | deltablue | Python | Fundamental | multiprocessing.Pool | [LangBench](https://github.com/python/pyperformance) | DeltaBlue incremental constraint solver |
+| 9 | pyflate | Python | Fundamental | multiprocessing.Pool | [LangBench](https://github.com/python/pyperformance) | bzip2 decompression (BWT + Huffman) |
+| 10 | go_board_game | Python | Fundamental | multiprocessing.Pool | [LangBench](https://github.com/python/pyperformance) | Go AI via Monte Carlo Tree Search |
+| 11 | resnet50/inference | Python | Fundamental | PyTorch/OpenMP | [GitHub](https://github.com/pytorch/vision) | ResNet-50 inference (ImageNet-1K) |
 | 12 | resnet50/training | Python | Emerging | PyTorch/OpenMP | [GitHub](https://github.com/pytorch/vision) | ResNet-50 training with SGD |
 | 13 | bert/eval | Python | Emerging | PyTorch/OpenMP | [GitHub](https://github.com/huggingface/transformers) | BERT-base MLM inference |
 | 14 | transformer_inference | Python | Emerging | PyTorch/OpenMP | [GitHub](https://github.com/pytorch/pytorch) | Transformer Encoder-Decoder inference |
-| 15 | transformer_train | Python | Basic | PyTorch/OpenMP | [GitHub](https://github.com/pytorch/pytorch) | Transformer NMT training with Adam |
-| 16 | ffmpeg | C/C++ | Basic | multiprocessing+taskset | [GitHub](https://github.com/FFmpeg/FFmpeg) | Video scaling, Gaussian blur, sharpen |
+| 15 | transformer_train | Python | Fundamental | PyTorch/OpenMP | [GitHub](https://github.com/pytorch/pytorch) | Transformer NMT training with Adam |
+| 16 | ffmpeg | C/C++ | Fundamental | multiprocessing+taskset | [GitHub](https://github.com/FFmpeg/FFmpeg) | Video scaling, Gaussian blur, sharpen |
 | 17 | redis | C/C++ | Emerging | pthread | [GitHub](https://github.com/redis/redis) | Redis SET/GET stress with RESP protocol |
-| 18 | openssl | C/C++ | Basic | pthread | [GitHub](https://github.com/openssl/openssl) | AES-256-CBC + SHA-256 + SHA-512 |
+| 18 | openssl | C/C++ | Fundamental | pthread | [GitHub](https://github.com/openssl/openssl) | AES-256-CBC + SHA-256 + SHA-512 |
 | 19 | zstd | C/C++ | Emerging | pthread | [GitHub](https://github.com/facebook/zstd) | Zstd level-19 compress/decompress |
-| 20 | gcc_compile | C/C++ | Basic | make -j | [GCC](https://gcc.gnu.org) | GCC compilation of synthetic C sources |
-| 21 | clang_compile | C/C++ | Basic | make -j | [Clang](https://clang.llvm.org) | Clang/LLVM compilation pipeline |
-| 22 | lapack/solve | C/C++ | Basic | OpenBLAS pthread | [GitHub](https://github.com/OpenMathLib/OpenBLAS) | Dense linear solver via LAPACK dgesv |
-| 23 | lapack/eigen | C/C++ | Basic | OpenBLAS pthread | [GitHub](https://github.com/OpenMathLib/OpenBLAS) | Symmetric eigenvalue via LAPACK dsyev |
-| 24 | lapack/svd | C/C++ | Basic | OpenBLAS pthread | [GitHub](https://github.com/OpenMathLib/OpenBLAS) | Full SVD via LAPACK dgesvd |
+| 20 | gcc_compile | C/C++ | Fundamental | make -j | [GCC](https://gcc.gnu.org) | GCC compilation of synthetic C sources |
+| 21 | clang_compile | C/C++ | Fundamental | make -j | [Clang](https://clang.llvm.org) | Clang/LLVM compilation pipeline |
+| 22 | lapack/solve | C/C++ | Fundamental | OpenBLAS pthread | [GitHub](https://github.com/OpenMathLib/OpenBLAS) | Dense linear solver via LAPACK dgesv |
+| 23 | lapack/eigen | C/C++ | Fundamental | OpenBLAS pthread | [GitHub](https://github.com/OpenMathLib/OpenBLAS) | Symmetric eigenvalue via LAPACK dsyev |
+| 24 | lapack/svd | C/C++ | Fundamental | OpenBLAS pthread | [GitHub](https://github.com/OpenMathLib/OpenBLAS) | Full SVD via LAPACK dgesvd |
 | 25 | rocksdb | C/C++ | Emerging | pthread | [GitHub](https://github.com/facebook/rocksdb) | RocksDB write+read KV workload |
-| 26 | opencv/fft_batch | C/C++ | Basic | std::thread | [GitHub](https://github.com/opencv/opencv) | Batch 1D complex DFT (cv::dft) |
-| 27 | opencv/conv_heavy | C/C++ | Basic | std::thread | [GitHub](https://github.com/opencv/opencv) | 31x31 Gaussian separable convolution |
-| 28 | opencv/mandelbrot | C/C++ | Basic | std::thread | [GitHub](https://github.com/opencv/opencv) | Mandelbrot escape-time fractal |
+| 26 | opencv/fft_batch | C/C++ | Fundamental | std::thread | [GitHub](https://github.com/opencv/opencv) | Batch 1D complex DFT (cv::dft) |
+| 27 | opencv/conv_heavy | C/C++ | Fundamental | std::thread | [GitHub](https://github.com/opencv/opencv) | 31x31 Gaussian separable convolution |
+| 28 | opencv/mandelbrot | C/C++ | Fundamental | std::thread | [GitHub](https://github.com/opencv/opencv) | Mandelbrot escape-time fractal |
 | 29 | opencv/jacobi | C/C++ | Emerging | std::thread | [GitHub](https://github.com/opencv/opencv) | 2D Poisson red-black Jacobi solver |
-| 30 | opencv/canny | C/C++ | Basic | std::thread | [GitHub](https://github.com/opencv/opencv) | Canny edge detection pipeline |
-| 31 | opencv/optical_flow | C/C++ | Basic | std::thread | [GitHub](https://github.com/opencv/opencv) | Farneback dense optical flow |
-| 32 | opencv/motion_blur | C/C++ | Basic | std::thread | [GitHub](https://github.com/opencv/opencv) | Motion blur via cv::filter2D |
-| 33 | opencv/background_sub | C/C++ | Basic | std::thread | [GitHub](https://github.com/opencv/opencv) | Background subtraction via MOG2 |
-| 34 | opencv/color_tracking | C/C++ | Basic | std::thread | [GitHub](https://github.com/opencv/opencv) | HSV color tracking with morphology |
-| 35 | opencv/feature_match | C/C++ | Basic | std::thread | [GitHub](https://github.com/opencv/opencv) | ORB feature matching + RANSAC |
-| 36 | guava/event | Java | Basic | JVM ExecutorService | [LangBench](https://github.com/google/guava) | Event aggregation via Guava Multimap |
-| 37 | guava/cache | Java | Basic | JVM ExecutorService | [LangBench](https://github.com/google/guava) | LRU cache with hot/cold key mix |
-| 38 | guava/graph | Java | Basic | JVM ExecutorService | [LangBench](https://github.com/google/guava) | BFS, topological sort, cycle detection |
-| 39 | guava/bloom | Java | Basic | JVM ExecutorService | [LangBench](https://github.com/google/guava) | Guava BloomFilter (SHA-256 + Murmur3) |
-| 40 | guava/immutable | Java | Basic | JVM ExecutorService | [LangBench](https://github.com/google/guava) | ImmutableList/Set/Map snapshot + set ops |
-| 41 | cassandra | Java | Basic | JVM ForkJoinPool | [GitHub](https://github.com/apache/cassandra) | Cassandra random primary-key reads |
-| 42 | kafka | Java | Basic | JVM ForkJoinPool | [GitHub](https://github.com/apache/kafka) | Kafka producer async send with snappy |
-| 43 | biogo/igor | Go | Basic | goroutine | [LangBench](https://github.com/golang/benchmarks) | GFF3 genome annotation clustering |
-| 44 | bleve/index | Go | Basic | goroutine | [GitHub](https://github.com/blevesearch/bleve) | Full-text indexing with Bleve engine |
+| 30 | opencv/canny | C/C++ | Fundamental | std::thread | [GitHub](https://github.com/opencv/opencv) | Canny edge detection pipeline |
+| 31 | opencv/optical_flow | C/C++ | Fundamental | std::thread | [GitHub](https://github.com/opencv/opencv) | Farneback dense optical flow |
+| 32 | opencv/motion_blur | C/C++ | Fundamental | std::thread | [GitHub](https://github.com/opencv/opencv) | Motion blur via cv::filter2D |
+| 33 | opencv/background_sub | C/C++ | Fundamental | std::thread | [GitHub](https://github.com/opencv/opencv) | Background subtraction via MOG2 |
+| 34 | opencv/color_tracking | C/C++ | Fundamental | std::thread | [GitHub](https://github.com/opencv/opencv) | HSV color tracking with morphology |
+| 35 | opencv/feature_match | C/C++ | Fundamental | std::thread | [GitHub](https://github.com/opencv/opencv) | ORB feature matching + RANSAC |
+| 36 | guava/event | Java | Fundamental | JVM ExecutorService | [LangBench](https://github.com/google/guava) | Event aggregation via Guava Multimap |
+| 37 | guava/cache | Java | Fundamental | JVM ExecutorService | [LangBench](https://github.com/google/guava) | LRU cache with hot/cold key mix |
+| 38 | guava/graph | Java | Fundamental | JVM ExecutorService | [LangBench](https://github.com/google/guava) | BFS, topological sort, cycle detection |
+| 39 | guava/bloom | Java | Fundamental | JVM ExecutorService | [LangBench](https://github.com/google/guava) | Guava BloomFilter (SHA-256 + Murmur3) |
+| 40 | guava/immutable | Java | Fundamental | JVM ExecutorService | [LangBench](https://github.com/google/guava) | ImmutableList/Set/Map snapshot + set ops |
+| 41 | cassandra | Java | Fundamental | JVM ForkJoinPool | [GitHub](https://github.com/apache/cassandra) | Cassandra random primary-key reads |
+| 42 | kafka | Java | Fundamental | JVM ForkJoinPool | [GitHub](https://github.com/apache/kafka) | Kafka producer async send with snappy |
+| 43 | biogo/igor | Go | Fundamental | goroutine | [LangBench](https://github.com/golang/benchmarks) | GFF3 genome annotation clustering |
+| 44 | bleve/index | Go | Fundamental | goroutine | [GitHub](https://github.com/blevesearch/bleve) | Full-text indexing with Bleve engine |
 | 45 | cockroachdb/kv | Go | Emerging | goroutine | [GitHub](https://github.com/cockroachdb/cockroach) | CockroachDB KV read/write transactions |
 | 46 | cockroachdb/tpcc | Go | Emerging | goroutine | [GitHub](https://github.com/cockroachdb/cockroach) | TPC-C OLTP mixed transactions |
-| 47 | esbuild/ThreeJS | Go | Basic | goroutine | [GitHub](https://github.com/evanw/esbuild) | esbuild JS bundling + tree shaking |
+| 47 | esbuild/ThreeJS | Go | Fundamental | goroutine | [GitHub](https://github.com/evanw/esbuild) | esbuild JS bundling + tree shaking |
 | 48 | esbuild/RomeTS | Go | Emerging | goroutine | [GitHub](https://github.com/evanw/esbuild) | esbuild TS compilation + downlevel |
-| 49 | gc_garbage | Go | Basic | goroutine | [LangBench](https://github.com/golang/benchmarks) | Go GC stress via AST parsing |
+| 49 | gc_garbage | Go | Fundamental | goroutine | [LangBench](https://github.com/golang/benchmarks) | Go GC stress via AST parsing |
 | 50 | go_compiler | Go | Emerging | go build -j | [Go](https://go.dev) | Go package compilation pipeline |
-| 51 | gopher_lua | Go | Basic | goroutine | [LangBench](https://github.com/golang/benchmarks) | k-nucleotide in Go Lua VM |
-| 52 | go_json | Go | Basic | goroutine | [LangBench](https://github.com/golang/benchmarks) | encoding/json marshal + unmarshal |
-| 53 | go_markdown | Go | Basic | goroutine | [LangBench](https://github.com/golang/benchmarks) | Markdown to HTML rendering |
-| 54 | tile38/kdtree | Go | Basic | goroutine | [GitHub](https://github.com/tidwall/tile38) | Geospatial KD-Tree KNN + range query |
+| 51 | gopher_lua | Go | Fundamental | goroutine | [LangBench](https://github.com/golang/benchmarks) | k-nucleotide in Go Lua VM |
+| 52 | go_json | Go | Fundamental | goroutine | [LangBench](https://github.com/golang/benchmarks) | encoding/json marshal + unmarshal |
+| 53 | go_markdown | Go | Fundamental | goroutine | [LangBench](https://github.com/golang/benchmarks) | Markdown to HTML rendering |
+| 54 | tile38/kdtree | Go | Fundamental | goroutine | [GitHub](https://github.com/tidwall/tile38) | Geospatial KD-Tree KNN + range query |
 
 
 ## SPEC CPU2017 Dataset Generators
